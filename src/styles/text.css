@@ -129,7 +129,14 @@
 	filter: unset;
 }
 
-
+.strikethrough-bold {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.2rem;
+}
+.strikethrough {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.1rem;
+}
 
 .text-wide {
   /* display: block; */
