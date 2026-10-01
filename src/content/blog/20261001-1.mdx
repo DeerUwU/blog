@@ -1,0 +1,190 @@
+---
+title: 'Lessons learned from making my own backrooms animation'
+pubDate: '10/01/2026'
+comments: true
+---
+So ive decided to make my own backrooms animation inspired by locations from my dreams. here's what ive learned from this experience. ill tell you what worked, what didnt, what i would do differently and why. (shoutout to my friend Caddie for the voice acting and helping with the script)
+am i proud of the result? was it worth it? i dont know, it took 2 months to make and i feel like it couldve been a lot better but ive tried my best and thats what matters.
+<br/>
+
+<iframe style="width: 100%; aspect-ratio: 16/9;" src="https://www.youtube-nocookie.com/embed/BpEINkZ3Zp8?si=NafsOiv1NnAMR3nA" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+<hr class="dashed"/>
+<br/>
+#### Render Settings:
+so first of all i thought id provide some info and statistics about the project.
+<hr class="dashed"/>
+<div style="display:flex">
+	<div style="width: 40%">
+		<p>
+			Engine:<br/>
+			Resolution:<br/>
+			Samples:<br/>
+			Framerate:<br/>
+			Colorspace: <br/>
+			Total Frames: <br/>
+			Total Render Time:<br/>
+			Total Project Size:<br/>
+		</p>
+	</div>
+	<div style="border: 1px solid #80808038; margin-right: 1rem"/>
+	<div style="width: 60%">
+		<p>
+			Cycles<br/>
+			1080x720<br/>
+			1024-2048<br/>
+			29.97<br/>
+			AGX (base contrast)<br/>
+			9650<br/>
+			~250h<br/>
+			142Gb<br/>
+		</p>
+	</div>
+</div>
+<hr class="dashed"/>
+<br/>
+
+#### Tools
+Software:
+- Blender
+- Material Maker
+- Adobe Premiere Pro 2025
+- DJV 3.6 (for previewing exr sequences)
+- ntsc-rs
+
+Assets:
+- ambientcg
+- polyhaven
+- quixel megascan library (used to be free)
+- freesound.org
+- valve
+
+Plugins:
+- camera shakify
+- texel density checker (make sure texture scale is always the same)
+- camera rigs
+<br/>
+
+<br/>
+#### Creating the rooms
+some of the actual rooms were inspired by my dreams and ive tried to recreate them as faithfully as i could but of course its hard to remember every detail in a dream. i made sure to always keep floors, ceilings and walls as completely separate meshes. not worrying about making a sealed mesh with complex topology made it way simpler to create and tweak rooms and hallways. for the little uhh "trims" around the walls on the ground i used mostly flat planes with a solidify and bevel modifier and then extruded them with vertex snapping enabled. walls are mostly just simple planes and ive used vertex snapping to make sure things stay alligned. i didnt do *this*, but ive learned that an even faster approach to creating walls might be to make flat planes with a solidify modifier and you set the wallpaper textures to box project so you dont have to worry about unwrapping. very fast workflow. what i did instead was to use smart unwrap and then id use texel density checker to make sure all uv islands were the correct size. for ceilings i used uberceilings v2 by workshop warrior. it wasnt perfect but it helped me get through the project. 
+<br/>
+
+#### Materials
+at first i simply used some basic tiling materials to create my scene. without any further tweaks the tiling becomes quite noticable, especially on the carpet. i couldnt find a good carpet texture online so i made my own basic one in Material Maker and added some extra details inside blender. i added some large scale color variation and some smaller variations that i blended with some distorted noise to emulate the shading patterns you see when you brush carpets in certain directions. i also made a separate texture of little stains or pieces of paper that you can see scattered on the carpet. not super happy with that one but it also didnt look so bad that i had to replace it. 
+<br/>
+i used a lot of free furniture models and materials provided by sites like polyhaven and ambientcg. i can highly recommend them for any artist with no budget. anyone who has made their own little animations might recognize some of the assets ive used though. thats not necessarily a bad thing but its something to be wary of. 
+<br/>
+for the wallpaper specifically i highly recommend keeping the contrast low. i see a lot of beginners make backrooms scenes and the thing that always stands out is the intensely yellow wallpaper with a very dark contrasty chevron pattern. keep it simple, turn the contrast down and let the lighting do the work for you. its subjective but i think looks better that way. 
+<br/>
+but yea for most materials that span a larger area youll probably want to add some variation through blending colors, stains, warping or other methods to break repetition (unless thats what u want).
+<br/>
+
+#### Assets
+for important textures and props i recommend creating them yourself if you can but for background stuff just use free assets its fine. for my animation i created some doors and cabinets, most of the stuff in the bathroom, i made the wallpaper and carpet to give my animation a unique look
+<br/>
+
+#### Script Writing
+i really wanted to make sure the camera person sounds and acts like a real person would. ive seen a lot of backrooms/found footage videos where the characters make some baffling decisions like going down mystery slides, jumping down holes and walking into dark hallways for no reason. things that anyone who values their own life wouldnt do. there needs to be a motivation behind a persons actions. on the other side however you have people who try too hard to avoid these bad tropes and it ends up sounding corny and scripted. characters dont need to point out every small thing or explain their thought process out loud. my first version of the script was kinda corny and thankfully my friends knight and caddie (who also voiced the camera person, thank uuu) helped revise the script. i really hope it turned out alright
+<br/>
+
+#### Animation 
+the camera was animated entirely manually, as i couldnt find a camera motion tracking solution that fit my needs. i used the free plugins camera shakify and camera rigs for convenience, which really helped me out. its not perfect but im not an animator and tried my best to make it feel believable, hopefully ive accomplished that. to make the motion less stiff and rigid i set the interpolation of most of the keyframes to bezier curves. sometimes i would tilt the camera or make it overshoot a little before correcting itself. i manually animated several shakify presets when the camera person would stand still, walk, climb up stairs or run. 
+<br/>
+ive used a free photoscan model i found on sketchfab, cleaned it up a bit and gave it a basic rig to cast shadows and interact with doors. most of the time "mike" isnt visible but sometimes you can see his hand or shoes. for the chase sequence i briefly had to make a shoddy walking animation for the staircase leading up to the bathroom as his shadow was very visible here. other things like the shower curtain or the chair pile were actually animated using simulations. 
+<br/>
+the chairs were very tricky. i didnt know how janky rigidbody simulations were until i tried to simulate 40 chairs falling into place. everything would constantly bounce and fly around until i found a setup that works. the chair models are parented to invisible cubes and those were the real rigid bodies. the collision shape was set to compound-children and i created a basic approximation of the chair model out of simple cubes for the collisions. this was still a little wobbly, but it was good enough. the shower curtain was a lot easier to animate. its just a subdivided plane with every second edge loop offset a little. the top edge was added to a vertex group for cloth pinning and i added a shape key to resize it. the cloth simulation takes care of the rest. 
+<br/>
+
+#### Rendering
+raw frames were saved as denoised (OIDN) 16-bit multilayer EXR with DWAA compression (99% Quality). each frame took up about 13-14mb. EXR saves faster than png and is smaller than png by default, so i highly recommend using it. you only need "multilayer" if you need to save render passes or other data. NEVER directly render an animation as a video file. if you lose power, blender crashes, or any other reason, you would have to restart from the beginning. if you render it as an image sequence you can start and stop whenever you want.   
+<br/>
+
+afterwards i ran everything through a second, *temporal* denoising pass in blender's compositor to get rid of the denoising artifacts. the idea here is to blend the next and previous frame into the current frame using their motion vector pass to cancel out the movement. the final frames would only take up about 1-2mb each. this approach allowed me to render the frames much quicker than without. i could still use my pc while rendering, so i only had to stop if i wanted to play games or use premiere. surprisingly, discord turned out to be absolutely terrible for my render times. just having the window open on my screen would increase render times by at least 30s so i would try to keep it closed for most of the time. 
+![Screenshot of Temporal denoising Node Group in Blender's Compositor](/images/blog/backrooms_bts/temporal_denoise_nodegroup.png)
+<small>this is my node setup, its actually not as scary as it looks. it blends the current, previous and next frame and uses the vector pass (very important) to cancel out the motion between the frames. the "edge mask" area cleans up the darkened edges caused by heavy motion. u might also wanna check out this [tutorial](https://www.youtube.com/watch?v=851cEK0Taro&t=230s) to better understand whats going on.</small>
+<br/>
+
+fun fact: you can actually save some resources by rendering your animations through the command line! the script ive used was pretty simple:
+```bash title="render_animation.bat"
+@echo off
+set /p startingframe=starting frame:
+"[pathtoblender]/blender.exe" -b "[pathtomyblendfile]/[projectfile].blend" --frame-start %startingframe% -a
+pause
+```
+replace anything within the square brackets with actual file paths/names. you could probably write a slightly more elaborate script that can detect which frame was the last one rendered but this was simple to implement for me. 
+more info here: https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html
+
+<br/>
+#### Compositing: 
+since you have to disable blender's native motion blur to make use of the vector pass, ive had to make use of the vector blur in the compositor. for some reason it would turn my frames transparent instead of applying motion blur so i had to route the vector pass through a vector math node set to minimum first. the vector blur looks a bit worse than default but its servicable. to improve realism ive applied a couple effects. lens distortion, chromatic abberation, bloom & lens dirt. the key is to keep them subtle to avoid looking too artificial. 
+
+finally inside premiere i did some simple colorgrading to push the contrast and applied a vhs effect using [ntsc-rs](https://ntsc.rs), a very good open source vhs emulation filter. unfortunately i dont have the gear to put it on a real vhs tape so this had to suffice.
+![Screenshot of blender compositor](/images/blog/backrooms_bts/compositor_full.png)
+<hr/>
+![Screenshot of blender compositor](/images/blog/backrooms_bts/compositing_effects.png)
+
+<br/>
+## Sound Design
+ok so im not good at sound design but i tried. the voice acting was done by my friend caddie. most of the sounds are taken from freesound.org or other free to use websites, but ive also recorded some sounds myself, like the garage & staircase footsteps, metal doors, shower curtain & bathtub. i did most of the editing inside premiere but i also did some basic cutting and editing inside audacity first. it was fun to run around the apartment and bang chairs against eachother before growling at my mic. thats being productive, trust me. unfortunately i wasnt too happy with the results so i didnt end up using my own recordings for some things. 
+
+## Exporting
+even if your final footage is 480p, export it as 1080p so youtube doesnt fuck it up. i first exported it as 720p and the compression was genuinely so bad i didnt wanna publish it. fortunately re-exporting it at 1080p fixed it. the compression still makes it look worse than intended but what choice do i have
+
+## What didn't work
+<br/>
+#### Rendering
+the hardest part of the project was surprisingly the rendering. ive never really worked with animations in blender and when i did i used eevee since i was just messing around. my initial estimate for render times was about 30-40h with each frame taking about 15s. turns out denoising introduces a ton of flickering if you dont use a sufficiently high sample count and temporal denoising filter. it also took a lot of time to narrow down my render settings. initially i was rendering at double the standard ntsc resolution (720x480) but it was taking too long and i ended up lowering it to 1080x720. repeatedly changing my settings as i was rendering also made it a bit annoying to go back and process the old frames to match my final rendering setup. i would also save the noisy images with their denoising data, but i also didnt know you had to disable motion blur to use the vector pass. this would end up taking up like 40-60mb per frame, which is kinda ridiculous for a hobby project. for denoising ive tried to use blender's internal temporal denoiser, but im unsure if i ever got it to work properly. by default its not even exposed to the user interface so you have to access it through blender's python API. it denoised my images but it didnt look good so im not sure if it simply denoised them individually. theres also SID, a plugin that includes temporal denoising but it was made for blender 3.x or something and i couldnt get it to work. i think under the hood it also did the same thing as my compositor setup so whatever.
+
+ if i end up making another animation i will probably try to work with EEVEE instead or convince my friends to set up a little render farm to cut down my render times substantially. i do NOT want to spend another two weeks of nonstop rendering :sob:
+ <br/>
+#### Camera Motion
+to create realistic camera motion, people typically use camera motion tracking or whatever you wanna call it. most apps and plugins for this cost money, but i was working with a budget of 0 dollar so that was out of the question for me. ive tried one free app, but it would often drift the camera height and angle around. additionally i dont have enough space in my room to pretend to walk down a 20m long hallway without having to stitch together 5 takes. some of these tools can stream blender's viewport directly to your phone so you can preview where you are in the virtual space but if i wanted to go somewhere with more space i wouldnt be able to make use of that. according to one of the vfx artists/directors who worked on the backrooms movie they used something called VCAM to do the tracking but i only found out about it after making this animation so i havent tested it and it also seems to be a paid tool so shrug. tldr i was unable to find a free tool that fits my limitations so i opted to manually animate the whole thing. 
+<br/>
+#### Displacements
+in the parking garage ive used an asphalt texture with displacement mapping to give it more detail. ive also created a basic node setup to create puddles. in the viewport it looked good but in the final render i realized that the displacements caused it to become very sparkly around the wet edges which does not look realistic imo.
+<br/>
+#### Ceilings
+for ceilings ive first tried to use a simple pbr material and then id try to cut out holes for ceiling tiles by applying a bunch of loop cuts to remove tiles. AWFUL solution, dont do that. on my search for a better approach ive found Uberceiling v2 by workshop warrier, which makes use of geometry nodes to create procedural ceilings that conform to your room dimensions. pros: its free, easy to use, and looks amazing. cons: its actually so detailed its kinda overkill and despite technically having settings to create grid patterns, in practice it was impossible to actually arrange light troffers in a grid using this. while it looks great and offers a lot of control, its not perfect so i probably wont be using it again for animations as it just lacks that tiny bit of extra controls. you cant create grids and knocking out tiles also affects the tiling, for some reason. it also has a ton of detail you probably wont ever actually see unless you plan on creating close-ups. next time i might make a basic geo node setup to place tiles and create simple controls to remove or replace individual ceiling tiles. and instead of rendering emissive light tubes behind a diffusion lens i might just use a flat unshaded lamp texture and place an area light under it. this would render faster and it would even work in Eevee.
+<br/>
+## What i would do differently
+ive already mentioned some of the points before so this is more of a summary.
+1. create rooms with solidify modifier, box projected textures and bevel modifier
+2. create the project with eevee in mind or set up some kind of renderfarm with the help of my lovely friends :3
+ideally it should take under a week to render the whole thing. maybe even under 100h.
+3. be less lazy about small details. doubt anyone will notice some of the things i didnt add out of laziness but *i* will know. 
+4. try to find a better camera motion tracking solution. dont wanna hand animate all that again.
+5. create my own reusable ceiling setup
+
+
+
+<details>
+	<summary>Credits</summary>
+	<div class="details_content">
+		credits for things ive used in the animation
+
+		textures:
+		- ambientcg.com
+		- polyhaven.com
+		- megascans library
+
+		models:
+		- polyhaven
+		- sketchfab
+		- mike human male https://skfb.ly/6QTJ9
+
+		sounds/music:
+		- The Caretaker - I feel as if i might be vanishing
+		- Carpet footsteps.wav by redjim -- https://freesound.org/s/32575/ -- License: Attribution NonCommercial 3.0
+		- Footsteps on Carpet by justamudkip -- https://freesound.org/s/853599/ -- License: Creative Commons 0
+		- boots on carpet loop.wav by LukeWSkywalker -- https://freesound.org/s/581398/ -- License: Creative Commons 0
+		- door wood int old squeaky handle turn metal creak various.wav by kyles -- https://freesound.org/s/407308/ -- License: Creative Commons 0
+		- Wood Creak.wav by claretcanelon -- https://freesound.org/s/346140/ -- License: Creative Commons 0
+		- Fluorescent Bulb Drop_Empty Room.wav by filmsndfx -- https://freesound.org/s/365097/ -- License: Creative Commons 0
+		- Old Fluorescent Fixture by Stocksnapper -- https://freesound.org/s/399365/ -- License: Attribution 4.0
+		- Fluorescent light fixture, buzz, clicks, noisy, lofi, 2011.wav by TRP -- https://freesound.org/s/577277/ -- License: Creative Commons 0
+
+		misc:
+		- uberceiling V2 by forest stook (workshop warrior) 
+	</div>
+</details>
