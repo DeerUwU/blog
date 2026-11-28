@@ -26,15 +26,24 @@ import { SITE_TITLE } from '../../consts';
 				overflow-y: auto;
 			}
 			main {
-				
-				align-items: center;
-			}
+				max-width: 960px;
+				overflow-y: auto;
+				height: -webkit-fill-available;
 
-			#c_widget {
-				width: 900px;
-				max-width: 100%;
+				margin-left: inherit;
+				margin-right: inherit;
+				align-items: center;
+
 				pointer-events: all;
 			}
+
+			@supports (scrollbar-gutter: stable) {
+				main {
+					overflow-y: auto;
+					scrollbar-gutter: stable;
+				}
+			}
+
 		</style>
 	</head>
 	<body>

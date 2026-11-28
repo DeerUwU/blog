@@ -73,13 +73,8 @@ var bgm_idx = 0;
    * @param   rate_max maximum speed (and pitch)
    * @return  void
    */
-function PlaySound(snd_name, {
-	volume = 1.0,
-	rate_min = 1.0, // pitch (and speed)
-	rate_max = 1.0 // pitch (and speed)
-} = {}) {
+function PlaySound(snd_name, {volume = 1.0,rate_min = 1.0,rate_max = 1.0} = {}) {
 	// TODO: implement options to pick sounds from array or Object (for chance weights)
-
 	if (!setting_enable_sounds) return;
 
 	var sound = new Howl({
@@ -252,7 +247,7 @@ function SettingSetMonospace(value) {
 
 	if (value) {
 		$('body').css('font-family', 'var(--font-DM-Mono)');
-		$('p').css('letter-spacing', '-0.02rem');
+		$('p').css('letter-spacing', '-0.06rem');
 	} else {
 		$('body').css('font-family', 'var(--font-DM-Sans)');
 		$('p').css('letter-spacing', '0rem');

@@ -1,23 +1,8 @@
 /*
-    Comment Widget originally created by Ayano (https://virtualobserver.moe/)
-    modified by deer. if you plan on using this widget for yourself, get it from ayano.
+    Comment Widget created by Ayano (https://virtualobserver.moe/).
+    This site uses a heavily modified version of Ayano's comment widget. 
+    if you plan on using this widget for yourself, get it from here: https://virtualobserver.moe/ayano/comment-widget
     this version also implements frill's moderation system (https://frills.dev/blog/231023-add-moderation-to-comment-widget/)
-
-    (PLEASE DO NOT DELETE THIS HEADER OR CREDIT!)
-
-    User customizable settings below!
-    Please refer to my guide over on https://virtualobserver.moe/ayano/comment-widget if you're confused on how to use this.
-    The IDs at the top are a requirement but everything else is optional!
-    Do not delete any settings even if you aren't using them! It could break the program.
-
-    After filling out your options, just paste this anywhere you want a comment section
-    (But change the script src URL to wherever you have this widget stored on your site!)
-
-        <div id="c_widget"></div>
-        <script src="comment-widget.js"></script>
-
-    Have fun! Bug reports are encouraged if you happen to run into any issues.
-    - Ayano (https://virtualobserver.moe/)
 */
 
 // The values in this section are REQUIRED for the widget to work! Keep them in quotes!
@@ -40,8 +25,8 @@ const s_dstStart = ['March', 'Sunday', 5, 3];
 const s_dstEnd = ['October', 'Sunday', 4, 3];
 
 // Misc - Other random settings
-const s_commentsPerPage = 10;       // The max amount of comments that can be displayed on one page, any number >= 1 (Replies not counted)
-const s_maxLength = 1000;            // The max character length of a comment
+const s_commentsPerPage = 15;       // The max amount of comments that can be displayed on one page, any number >= 1 (Replies not counted)
+const s_maxLength = 2000;            // The max character length of a comment
 const s_maxLengthName = 16;         // The max character length of a name
 const s_commentsOpen = true;        // Change to false if you'd like to close your comment section site-wide (Turn it off on Google Forms too!)
 const s_collapsedReplies = true;    // True for collapsed replies with a button, false for replies to display automatically
@@ -59,7 +44,7 @@ const s_filteredWords = [ // Add words to filter by putting them in quotes and s
 // Text - Change what messages/text appear on the form and in the comments section (Mostly self explanatory)
 const s_widgetTitle =           'Leave a comment!';                 // comment section title
 const s_nameFieldLabel =        'Name';                             // name field placeholder
-const s_websiteFieldLabel =     'Website (Optional)';               // site field placeholder
+const s_websiteFieldLabel =     'Website (optional)';               // site field placeholder
 const s_textFieldLabel =        'Comment';                          // comment field placeholder
 const s_submitButtonLabel =     'Send';                             // send button
 const s_loadingText =           'Loading comments...';
@@ -69,16 +54,91 @@ const s_nameKaratLabel =        '>'
 const s_websiteText =           'Website';                          // The links to websites left by users on their comments
 const s_replyButtonText =       'Reply';                            // The button for replying to someone
 const s_replyingText =          'Replying to: ';                    // The text that displays while the user is typing a reply
-const s_expandRepliesText =     'Show Replies';
+const s_expandRepliesText =     'Replies';
 const s_leftButtonText =        '<<';                               // previous page
 const s_rightButtonText =       '>>';                               // next page
 const s_unmoderatedName =       'Guest'                             // name displayed before comment is approved
 const s_unmoderatedText =       'Comment is awaiting approval'      // text displayed before comment is approved
-/*
-    DO NOT edit below this point unless you are confident you know what you're doing!
-    Everything else is automatic, you don't have to change anything else. ^^
-    However, feel free to edit this code as much as you like! Just please don't remove my credit if possible <3
-*/
+
+/* --------------------------------------------------------------------------------------------------------- */
+/* Utility
+/* --------------------------------------------------------------------------------------------------------- */
+
+// Makes the Google Sheet timestamp usable
+function convertTimestamp(timestamp) {
+    const vals = timestamp.split('(')[1].split(')')[0].split(',');
+    const date = new Date(vals[0], vals[1], vals[2], vals[3], vals[4], vals[5]);
+    const timezoneDiff = (s_timezone * 60 + date.getTimezoneOffset()) * -1;
+    let offsetDate = new Date(date.getTime() + timezoneDiff * 60 * 1000);
+    if (s_daylightSavings) {offsetDate = isDST(offsetDate)}
+    return [offsetDate.toLocaleString(), offsetDate.toLocaleDateString()];
+}
+// DST checker
+function isDST(date) {
+    const dstStart = [getMonthNum(s_dstStart[0]), getDayNum(s_dstStart[1]), s_dstStart[2], s_dstStart[3]];
+    const dstEnd = [getMonthNum(s_dstEnd[0]), getDayNum(s_dstEnd[1]), s_dstEnd[2], s_dstEnd[3]];
+
+    const year = date.getFullYear();
+    let startDate = new Date(year, dstStart[0], 1);
+    startDate = nthDayOfMonth(dstStart[1], dstStart[2], startDate, dstStart[3]).getTime();
+    let endDate = new Date(year, dstEnd[0], 1);
+    endDate = nthDayOfMonth(dstEnd[1], dstEnd[2], endDate, dstEnd[3]).getTime();
+    time = date.getTime();
+
+    if (time >= startDate && time < endDate) {date.setHours(date.getHours() - 1)}
+    return date;
+}
+// Thank you to https://stackoverflow.com/questions/32192982/get-a-given-weekday-in-a-given-month-with-javascript for the below function
+function nthDayOfMonth(day, n, date, hour) {
+    var count = 0; 
+    var idate = new Date(date);                                                                                                       
+    idate.setDate(1);                                                                                                                 
+    while ((count) < n) {                                                                                                             
+        idate.setDate(idate.getDate() + 1);
+        if (idate.getDay() == day) {
+            count++;                                                                                                                      
+        }                                                                                                                               
+    }
+    idate.setHours(hour);                                                                                                                    
+    return idate;       
+}
+// Convert weekday and month names into numbers
+function getDayNum(day) {
+    let num;
+    switch (day.toLowerCase()) {
+        case 'sunday': num = 0; break;
+        case 'monday': num = 1; break;
+        case 'tuesday': num = 2; break;
+        case 'wednesday': num = 3; break;
+        case 'thursday': num = 4; break;
+        case 'friday': num = 5; break;
+        case 'saturday': num = 6; break;
+        default: num = 0; break;
+    }
+    return num;
+}
+function getMonthNum(month) {
+    let num;
+    switch (month.toLowerCase()) {
+        case 'january': num = 0; break;
+        case 'february': num = 1; break;
+        case 'march': num = 2; break;
+        case 'april': num = 3; break;
+        case 'may': num = 4; break;
+        case 'june': num = 5; break;
+        case 'july': num = 6; break;
+        case 'august': num = 7; break;
+        case 'september': num = 8; break;
+        case 'october': num = 9; break;
+        case 'november': num = 10; break;
+        case 'december': num = 11; break;
+    }
+    return num;
+}
+
+/* --------------------------------------------------------------------------------------------------------- */
+/* Commentsection stuff
+/* --------------------------------------------------------------------------------------------------------- */
 
 // Fix the URL parameters setting for Rarebit just in case
 if (s_fixRarebitIndexPage) {s_includeUrlParameters = true}
@@ -102,17 +162,17 @@ const v_mainHtml = `
 const v_formHtml = `
     <h2 id="c_widgetTitle">${s_widgetTitle}</h2>
 
-    <div id="c_nameWrapper" class="c-inputWrapper">
-        <input class="c-input c-nameInput" name="entry.${s_nameId}" id="entry.${s_nameId}" type="text" maxlength="${s_maxLengthName}" placeholder="${s_nameFieldLabel}" required>
+    <div class="c_nameAndSite">
+        <div id="c_nameWrapper" class="c-inputWrapper">
+            <input class="c-input c-nameInput" name="entry.${s_nameId}" id="entry.${s_nameId}" type="text" maxlength="${s_maxLengthName}" placeholder="${s_nameFieldLabel}" required>
+        </div>
+
+        <div id="c_websiteWrapper" class="c-inputWrapper">
+            <input class="c-input c-websiteInput" name="entry.${s_websiteId}" id="entry.${s_websiteId}" type="url" pattern="https://.*" placeholder="${s_websiteFieldLabel}">
+        </div>
     </div>
 
-    <div id="c_websiteWrapper" class="c-inputWrapper">
-        <input class="c-input c-websiteInput" name="entry.${s_websiteId}" id="entry.${s_websiteId}" type="url" pattern="https://.*" placeholder="${s_websiteFieldLabel}">
-    </div>
-
-    <div id="c_textWrapper" class="c-inputWrapper">
-        <textarea class="c-input c-textInput" name="entry.${s_textId}" id="entry.${s_textId}" rows="4" cols="50"  maxlength="${s_maxLength}" placeholder="${s_textFieldLabel}" required></textarea>
-    </div>
+    <textarea class="c-input c-textInput" name="entry.${s_textId}" id="entry.${s_textId}" rows="4" cols="50"  maxlength="${s_maxLength}" placeholder="${s_textFieldLabel}" required></textarea>
 
     <input id="c_submitButton" name="c_submitButton" type="submit" value="${s_submitButtonLabel}" disabled>
 `;
@@ -286,13 +346,7 @@ function displayComments(comments) {
     for (var i = 0; i < comments.length; i++) {
         let comment = createComment(comments[i]);
         
-        // Reply button
-        let button = document.createElement('button');
-        button.innerHTML = s_replyButtonText;
-        button.value = comment.id;
-        button.setAttribute('onclick', `openReply(this.value)`);
-        button.className = 'c-replyButton';
-        comment.appendChild(button);
+        
 
         // Choose whether to display or not based on page number
         comment.style.display = 'none';
@@ -331,10 +385,11 @@ function displayComments(comments) {
 
             // The button to expand replies
             const button = document.createElement('button');
-            button.innerHTML = s_expandRepliesText + ` (${num})`;
-            button.setAttribute('onclick', `expandReplies(this.parentElement.id)`);
-            button.className = 'c-expandButton';
-            parentDiv.insertBefore(button, parentDiv.lastChild);
+            button.innerHTML =  `${num} `+s_expandRepliesText;
+            button.onclick = function(){expandReplies(button.parentElement.parentElement.id); PlaySound("snd_blip1.wav")};
+            button.className = 'c-expandButton snd_slider_drag snd_click_blip1';
+            parentDiv.children[2].appendChild(button); // jank
+           // parentDiv.insertBefore(button, parentDiv.lastChild);
         }
     }
 
@@ -346,14 +401,14 @@ function displayComments(comments) {
         leftButton.innerHTML = s_leftButtonText; leftButton.id = 'c_leftButton'; leftButton.name = 'left';
         leftButton.setAttribute('onclick', `changePage(this.name)`);
         if (v_pageNum == 1) {leftButton.disabled = true} // Can't go before page 1
-        leftButton.className = 'c-paginationButton';
+        leftButton.className = 'c-paginationButton snd_slider_drag snd_click_blip1';
         pagination.appendChild(leftButton);
 
         rightButton = document.createElement('button');
         rightButton.innerHTML = s_rightButtonText; rightButton.id = 'c_rightButton'; rightButton.name = 'right';
         rightButton.setAttribute('onclick', `changePage(this.name)`);
         if (v_pageNum == v_amountOfPages) {rightButton.disabled = true} // Can't go after the last page
-        rightButton.className = 'c-paginationButton';
+        rightButton.className = 'c-paginationButton snd_slider_drag snd_click_blip1';
         pagination.appendChild(rightButton);
 
         pagination.id = 'c_pagination';
@@ -365,18 +420,16 @@ function displayComments(comments) {
 function createComment(data) {
     let comment = document.createElement('div');
 
-    // Get the right timestamps
-    let timestamps = convertTimestamp(data.Timestamp);
-    let timestamp;
-    if (s_longTimestamp) {timestamp = timestamps[0]}
-    else {timestamp = timestamps[1]}
+    let commentTop = document.createElement('div');
+    commentTop.className = 'c-comment-topbar';
+    comment.appendChild(commentTop);
 
     // Set the ID (uses Name + Full Timestamp format)
     const id = data.Name + '|--|' + data.Timestamp2;
     comment.id = id;
 
     // Name of user
-    let name = document.createElement('h4');
+    let name = document.createElement('p');
     let filteredName = data.Name;
     
     // process commenter name
@@ -394,24 +447,33 @@ function createComment(data) {
         if (s_wordFilterOn) {filteredName = filteredName.replace(v_filteredWords, s_filterReplacement)}
         name.className = 'c-name';
     }
-    name.innerText = s_nameKaratLabel+filteredName;
-    comment.appendChild(name);
 
-    // Timestamp
-    let time = document.createElement('span');
-    time.innerText = timestamp;
-    time.className = 'c-timestamp';
-    comment.appendChild(time);
+    name.innerText = s_nameKaratLabel+filteredName;
+    commentTop.appendChild(name);
 
     // Website URL, if one was provided
     if (data.Website && data.Moderated) {
         let site = document.createElement('a');
         site.innerText = s_websiteText;
         site.href = data.Website;
-        site.className = 'c-site';
+        site.className = 'c-site link';
         site.target = "_blank";
-        comment.appendChild(site);
+        commentTop.appendChild(site);
     }
+
+    // Get the right timestamps
+    let timestamps = convertTimestamp(data.Timestamp);
+    let timestamp;
+    if (s_longTimestamp) {timestamp = timestamps[0]}
+    else {timestamp = timestamps[1]}
+
+    // Timestamp
+    let time = document.createElement('p');
+    time.innerText = timestamp;
+    time.className = 'c-timestamp';
+    commentTop.appendChild(time);
+
+    
 
     // Text content
     let text = document.createElement('p');
@@ -426,7 +488,6 @@ function createComment(data) {
     }
     
     text.innerText = filteredText;
-    
     comment.appendChild(text);
     
     try {
@@ -434,81 +495,26 @@ function createComment(data) {
     } catch (error) {
         console.error(error);
     }
+
+    let commentButtonWrapper = document.createElement('div');
+    commentButtonWrapper.className = 'c-comment-buttonwrapper';
+    comment.appendChild(commentButtonWrapper);
+
+    if (data.Moderated == true) {
+        // Reply button
+        let replyButton = document.createElement('button');
+        
+        replyButton.innerHTML = s_replyButtonText;
+        replyButton.value = comment.id;
+        replyButton.onclick = function(){openReply(this.value); PlaySound("snd_blip1.wav")};
+        replyButton.className = 'c-replyButton snd_slider_drag snd_click_blip1';
+        commentButtonWrapper.appendChild(replyButton);
+    }
+    
     
     return comment;
 }
 
-// Makes the Google Sheet timestamp usable
-function convertTimestamp(timestamp) {
-    const vals = timestamp.split('(')[1].split(')')[0].split(',');
-    const date = new Date(vals[0], vals[1], vals[2], vals[3], vals[4], vals[5]);
-    const timezoneDiff = (s_timezone * 60 + date.getTimezoneOffset()) * -1;
-    let offsetDate = new Date(date.getTime() + timezoneDiff * 60 * 1000);
-    if (s_daylightSavings) {offsetDate = isDST(offsetDate)}
-    return [offsetDate.toLocaleString(), offsetDate.toLocaleDateString()];
-}
-// DST checker
-function isDST(date) {
-    const dstStart = [getMonthNum(s_dstStart[0]), getDayNum(s_dstStart[1]), s_dstStart[2], s_dstStart[3]];
-    const dstEnd = [getMonthNum(s_dstEnd[0]), getDayNum(s_dstEnd[1]), s_dstEnd[2], s_dstEnd[3]];
-
-    const year = date.getFullYear();
-    let startDate = new Date(year, dstStart[0], 1);
-    startDate = nthDayOfMonth(dstStart[1], dstStart[2], startDate, dstStart[3]).getTime();
-    let endDate = new Date(year, dstEnd[0], 1);
-    endDate = nthDayOfMonth(dstEnd[1], dstEnd[2], endDate, dstEnd[3]).getTime();
-    time = date.getTime();
-
-    if (time >= startDate && time < endDate) {date.setHours(date.getHours() - 1)}
-    return date;
-}
-// Thank you to https://stackoverflow.com/questions/32192982/get-a-given-weekday-in-a-given-month-with-javascript for the below function
-function nthDayOfMonth(day, n, date, hour) {
-    var count = 0; 
-    var idate = new Date(date);                                                                                                       
-    idate.setDate(1);                                                                                                                 
-    while ((count) < n) {                                                                                                             
-        idate.setDate(idate.getDate() + 1);
-        if (idate.getDay() == day) {
-            count++;                                                                                                                      
-        }                                                                                                                               
-    }
-    idate.setHours(hour);                                                                                                                    
-    return idate;       
-}
-// Convert weekday and month names into numbers
-function getDayNum(day) {
-    let num;
-    switch (day.toLowerCase()) {
-        case 'sunday': num = 0; break;
-        case 'monday': num = 1; break;
-        case 'tuesday': num = 2; break;
-        case 'wednesday': num = 3; break;
-        case 'thursday': num = 4; break;
-        case 'friday': num = 5; break;
-        case 'saturday': num = 6; break;
-        default: num = 0; break;
-    }
-    return num;
-}
-function getMonthNum(month) {
-    let num;
-    switch (month.toLowerCase()) {
-        case 'january': num = 0; break;
-        case 'february': num = 1; break;
-        case 'march': num = 2; break;
-        case 'april': num = 3; break;
-        case 'may': num = 4; break;
-        case 'june': num = 5; break;
-        case 'july': num = 6; break;
-        case 'august': num = 7; break;
-        case 'september': num = 8; break;
-        case 'october': num = 9; break;
-        case 'november': num = 10; break;
-        case 'december': num = 11; break;
-    }
-    return num;
-}
 
 // Handle making replies
 const link = document.createElement('a');

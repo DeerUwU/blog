@@ -7,7 +7,6 @@ import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { getRandomInt } from '../scripts/util';
-import Emote from '../components/emote.astro';
 import '../styles/code.css';
 import '../styles/text.css';
 
@@ -127,11 +126,11 @@ const currentPosts = await getCollection('blog', ({ data }) => {
 
 			/* for firefox only */
 			@-moz-document url-prefix() {
-			.prose, 
-			#comment-section
-			{
-				width: -moz-available;
-			}
+				.prose, 
+				#comment-section
+				{
+					width: -moz-available;
+				}
 			}
 
 		</style>

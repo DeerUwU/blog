@@ -29,7 +29,6 @@
         .c-websiteLabel - The <label> for the website field
         .c-websiteInput - The <input> for the website field
 
-        #c_textWrapper - The wrapper <div> for the text field
         .c-textLabel - The <label> for the text field
         .c-textInput - The <input> for the text field
 
@@ -53,11 +52,22 @@
         #c_rightButton - The right <button>
 */
 
+
+:root {
+    --form-gap: 0.4rem;
+    --form-bg-color: #2b2b2b80;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Form
+/* -------------------------------------------------------------------------- */
+
+
 /* Main */
 #c_widget {
     box-sizing: border-box;
     height: 100%;
-    overflow: auto;
+    /* overflow: auto; */
     /* padding: 20px; */
     /* background-image: url('sparkle-bg.gif'); F2U background provided by https://sadgrl.online/webmastery/downloads/tiledbgs */
     background-attachment: fixed;
@@ -65,9 +75,17 @@
     /* font-size: 16px; */
 }
 
+#c_form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--form-gap)
+}
+
 #c_widget button, #c_widget input[type=submit] {
-    padding: 4px;
+    padding: 0.2rem 0.4rem;
+    line-height: normal;
     font-family: inherit;
+    font-size: inherit;
     font-weight: bold;
     text-decoration: none;
 	text-align: center;
@@ -93,11 +111,7 @@
 }
 
 #c_widgetTitle {
-    margin: -10px;
-    margin-bottom: 10px;
-    padding: 5px 15px;
-    /* text-transform: uppercase; */
-    /* font-style: italic; */
+    margin-right: 4px;
     font-weight: bold;
     text-align: right;
 }
@@ -112,12 +126,11 @@
 
     
     color: var(--text-normal);
-    background-color: #2b2b2b80;
+    background-color: var(--form-bg-color);
 
     border: none;
 	outline: none;
-    padding: 4px;
-    margin-bottom: 5px;
+    padding: 0.2rem 0.4rem;
 
     font-size: inherit;
 
@@ -128,11 +141,26 @@
     background-color: #7c2fba7b;
 }
 
-.c-textInput {
-    width: calc(100% - 10px);
-    max-width: 900px;
-    resize: none;
+
+.c_nameAndSite {
+    display: grid;
+    grid-auto-flow: column;
+    gap: var(--form-gap);
+    grid-auto-flow: row;
+    grid-template-columns: 40% auto;
+    overflow: hidden;
 }
+
+.c-nameInput,.c-websiteInput, .c-textInput {
+    width: -webkit-fill-available;
+}
+
+.c-textInput {
+    min-height: 2rem;
+    resize: vertical;
+}
+
+
 #c_submitButton {
     display: block; 
     margin-left: auto; 
@@ -143,21 +171,40 @@
     text-align: right;
 }
 
+/* -------------------------------------------------------------------------- */
+/* Comments
+/* -------------------------------------------------------------------------- */
+
 /* Comment section */
-/* #c_container {
+#c_container {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-} */
+    gap: 0.5rem;
+}
 
 .c-comment {
-    margin-bottom: 15px;
+    display: flex !important;
+    flex-direction: column;
+    gap: var(--form-gap);
     padding: 10px;
     background-color: var(--background-trans);
     /* border: var(--B-primary-thin); */
 }
+
+.c-comment-topbar {
+    display: flex;
+    align-items: flex-end;
+}
+.c-comment-buttonwrapper {
+    display: flex;
+    gap: var(--form-gap);
+}
+
+
 .c-reply {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: var(--form-gap);
     width: 90%;
     margin-bottom: 10px;
     margin-left: auto;
@@ -174,6 +221,9 @@
 }
 
 .c-name {
+    font-family: Ari;
+    font-size: 1.4rem;
+    /* color: var(--primary-darkest); */
     display: inline-block;
     margin: 0;
     margin-right: 10px;
@@ -212,11 +262,14 @@
 
 .c-site {
     color: var(--primary-dark);
+    height: fit-content;
 }
 .c-timestamp {
     float: right;
     opacity: 75%;
     font-weight: bold;
+    margin: unset;
+    margin-left: auto;
 }
 .c-text {
     font-family: inherit;
@@ -234,14 +287,12 @@
     color: var(--text-sub);
 }
 /* Pagination */
-#c_pagination {text-align: le;}
+
 .c-replyButton {
-    margin-top: 10px;
-    margin-right: 4px;
+
 }
 .c-expandButton {
-    margin-top: 10px;
-    margin-left: 4px;
+
 }
 .c-paginationButton {
     margin-right: 4px;
